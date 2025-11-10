@@ -1,32 +1,48 @@
-export const initialStore=()=>{
-  return{
-    message: null,
-    todos: [
-      {
-        id: 1,
-        title: "Make the bed",
-        background: null,
-      },
-      {
-        id: 2,
-        title: "Do my homework",
-        background: null,
-      }
-    ]
-  }
-}
+
+export const initialStore = () => {
+  return {
+    people: [],
+    planets: [],
+    vehicles: [],
+    favoritos: [] 
+  };
+};
 
 export default function storeReducer(store, action = {}) {
-  switch(action.type){
-    case 'add_task':
+  switch (action.type) {
+    
+    //agregar un favorito
+    case 'AGREGAR_FAVORITO':
+      // Verificamos si el favorito (payload) ya existe en la lista
+      const existe = store.favoritos.find(item => item.uid === action.payload.uid && item.type === action.payload.type);
+      
+      if (!existe) {
+        // Si no existe lo agregamos
+        return {
+          ...store,
+          favoritos: [...store.favoritos, action.payload]
+        };
+      }
+      // Si ya existe devolvemos el estado sin cambios
+      return store;
 
-      const { id,  color } = action.payload
-
+    // Accion para eliminar un favorito
+    case 'ELIMINAR_FAVORITO':
       return {
         ...store,
-        todos: store.todos.map((todo) => (todo.id === id ? { ...todo, background: color } : todo))
+        // Filtra todo meno lo que queremos eliminar
+        favoritos: store.favoritos.filter(item => !(item.uid === action.payload.uid && item.type === action.payload.type))
       };
+
+    // guardar los datos de la API
+    case 'SET_PEOPLE':
+      return { ...store, people: action.payload };
+    case 'SET_PLANETS':
+      return { ...store, planets: action.payload };
+    case 'SET_VEHICLES':
+      return { ...store, vehicles: action.payload };
+
     default:
-      throw Error('Unknown action.');
-  }    
+      return store;
+  }
 }
